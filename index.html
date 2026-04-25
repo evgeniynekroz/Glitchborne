@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glitchborne — бесплатная браузерная RPG с кооперативом</title>
+  <meta
+    name="description"
+    content="Glitchborne — бесплатная браузерная RPG и roguelite dungeon crawler онлайн в браузере. Игра бесплатно онлайн: glitchborne, гличборн, игры онлайн, кооператив, пиксель-арт и глитч-эффекты."
+  />
+  <meta
+    name="keywords"
+    content="Glitchborne, гличборн, glitchborne, игра бесплатно онлайн, игры онлайн, бесплатная браузерная RPG, roguelite, dungeon crawler, кооператив, P2P кооператив"
+  />
+  <meta name="robots" content="index,follow" />
+
+  <meta property="og:title" content="Glitchborne — бесплатная браузерная RPG с кооперативом" />
+  <meta
+    property="og:description"
+    content="Glitchborne — бесплатная браузерная RPG и roguelite dungeon crawler онлайн в браузере с кооперативом, пиксель-артом и глитч-эстетикой."
+  />
+  <meta property="og:image" content="https://ВАШ_ДОМЕН.com/og-image.png" />
+  <meta property="og:url" content="https://ВАШ_ДОМЕН.com/" />
+  <meta property="og:type" content="website" />
+
+  <link rel="canonical" href="https://ВАШ_ДОМЕН.com/" />
+
+  <!-- Вставьте сюда код подтверждения Google Search Console -->
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050816;
+      --panel: rgba(8, 12, 24, 0.84);
+      --panel-2: rgba(9, 14, 31, 0.88);
+      --line: rgba(122, 146, 255, 0.24);
+      --text: #e9edff;
+      --muted: #a9b4ff;
+      --accent: #0ef3ff;
+      --accent-2: #7c3aed;
+      --danger: #ff4fd8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at top, rgba(124, 58, 237, 0.18), transparent 30%),
+        radial-gradient(circle at bottom, rgba(14, 243, 255, 0.08), transparent 28%),
+        linear-gradient(180deg, #050816 0%, #070b18 100%);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    #app {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .shell {
+      width: min(1200px, 100%);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 1100px) {
+      .shell {
+        grid-template-columns: 360px 1fr;
+        align-items: start;
+      }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.36);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(14, 243, 255, 0.08);
+      color: #8bdcff;
+      border: 1px solid rgba(14, 243, 255, 0.18);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 6vw, 4.4rem);
+      line-height: 0.95;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 18px rgba(14, 243, 255, 0.12);
+    }
+
+    .lead {
+      margin: 16px 0 0;
+      color: #d6dcff;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid rgba(122, 146, 255, 0.26);
+      background: linear-gradient(180deg, rgba(22, 30, 58, 0.95), rgba(12, 18, 34, 0.95));
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(14, 243, 255, 0.45);
+      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.28);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .status {
+      min-height: 1.4em;
+      margin-top: 16px;
+      color: #8bdcff;
+      font-size: 14px;
+    }
+
+    .stage {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    canvas {
+      width: min(100%, 800px);
+      height: auto;
+      aspect-ratio: 4 / 3;
+      display: block;
+      background: #050816;
+      border: 1px solid rgba(122, 146, 255, 0.28);
+      border-radius: 16px;
+      image-rendering: pixelated;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.36);
+    }
+
+    .hud {
+      width: min(100%, 800px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: #c8d2ff;
+      font-size: 13px;
+    }
+
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(7, 10, 20, 0.6);
+      border: 1px solid rgba(122, 146, 255, 0.18);
+    }
+
+    .footnote {
+      color: #7c86bf;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <main class="shell">
+      <section class="panel hero" aria-label="Меню Glitchborne">
+        <div class="badge">Бесплатная игра онлайн • Glitchborne • Гличборн</div>
+        <h1>Glitchborne</h1>
+        <p class="lead">
+          Бесплатная браузерная RPG и roguelite dungeon crawler онлайн:
+          игра бесплатно онлайн, игры онлайн, глитч-эстетика, пиксель-арт и
+          кооперативный режим в будущем.
+        </p>
+
+        <div class="buttons">
+          <button id="startBtn" type="button">Начать игру</button>
+          <button id="glitchBtn" type="button">Глитч-эффекты: ВКЛ</button>
+        </div>
+
+        <div id="statusText" class="status">Этап 1: фундамент готов. Нажмите «Начать игру».</div>
+
+        <div class="footnote">
+          Canvas 800×600, клиентская логика, seed-генерация, заготовка под P2P и rollback.
+        </div>
+      </section>
+
+      <section class="panel stage" aria-label="Игровое поле">
+        <canvas id="gameCanvas" width="800" height="600" aria-label="Glitchborne Canvas"></canvas>
+        <div class="hud" aria-label="Подсказки управления">
+          <div class="chip">WASD / стрелки — движение</div>
+          <div class="chip">Space — glitch pulse</div>
+          <div class="chip">Esc — меню</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "glitchborne_settings_v1";
+
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+
+      const startBtn = $("startBtn");
+      const glitchBtn = $("glitchBtn");
+      const statusText = $("statusText");
+
+      const settings = loadSettings();
+      const input = new Input();
+      const engine = new Engine({ canvas, ctx, input, statusText, settings });
+
+      glitchBtn.addEventListener("click", () => engine.toggleGlitchFX());
+      startBtn.addEventListener("click", () => engine.startGame());
+
+      window.addEventListener("blur", () => input.clear());
+
+      engine.syncButtons();
+      engine.run();
+
+      function loadSettings() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveSettings(nextSettings) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(nextSettings));
+        } catch {
+          /* no-op */
+        }
+      }
+
+      function normalizeKey(key) {
+        const k = String(key).toLowerCase();
+        if (k === " ") return "space";
+        return k;
+      }
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      class Input {
+        constructor() {
+          this.downKeys = new Set();
+          this.pressedKeys = new Set();
+
+          window.addEventListener("keydown", (e) => {
+            const k = normalizeKey(e.key);
+            if (!this.downKeys.has(k)) this.pressedKeys.add(k);
+            this.downKeys.add(k);
+
+            if (["arrowup", "arrowdown", "arrowleft", "arrowright", "space"].includes(k)) {
+              e.preventDefault();
+            }
+          });
+
+          window.addEventListener("keyup", (e) => {
+            const k = normalizeKey(e.key);
+            this.downKeys.delete(k);
+          });
+        }
+
+        down(...keys) {
+          return keys.some((key) => this.downKeys.has(normalizeKey(key)));
+        }
+
+        pressed(...keys) {
+          return keys.some((key) => this.pressedKeys.has(normalizeKey(key)));
+        }
+
+        clear() {
+          this.downKeys.clear();
+          this.pressedKeys.clear();
+        }
+
+        endFrame() {
+          this.pressedKeys.clear();
+        }
+      }
+
+      class RNG {
+        constructor(seed = 1) {
+          this.seed = seed >>> 0;
+        }
+
+        next() {
+          this.seed = (1664525 * this.seed + 1013904223) >>> 0;
+          return this.seed / 4294967296;
+        }
+
+        int(max) {
+          return Math.floor(this.next() * max);
+        }
+
+        range(min, max) {
+          return min + this.next() * (max - min);
+        }
+      }
+
+      class World {
+        constructor(width, height, tileSize, seed) {
+          this.width = width;
+          this.height = height;
+          this.tileSize = tileSize;
+          this.pixelWidth = width * tileSize;
+          this.pixelHeight = height * tileSize;
+          this.seed = seed;
+          this.rng = new RNG(seed);
+          this.tiles = new Uint8Array(width * height);
+          this.spawnX = this.pixelWidth * 0.5;
+          this.spawnY = this.pixelHeight * 0.5;
+          this.generate();
+        }
+
+        idx(x, y) {
+          return y * this.width + x;
+        }
+
+        generate() {
+          this.tiles.fill(0);
+
+          for (let x = 0; x < this.width; x++) {
+            this.tiles[this.idx(x, 0)] = 1;
+            this.tiles[this.idx(x, this.height - 1)] = 1;
+          }
+
+          for (let y = 0; y < this.height; y++) {
+            this.tiles[this.idx(0, y)] = 1;
+            this.tiles[this.idx(this.width - 1, y)] = 1;
+          }
+
+          const rooms = 18;
+          for (let i = 0; i < rooms; i++) {
+            const rw = 2 + this.rng.int(7);
+            const rh = 2 + this.rng.int(7);
+            const rx = 1 + this.rng.int(this.width - rw - 2);
+            const ry = 1 + this.rng.int(this.height - rh - 2);
+
+            for (let y = ry; y < ry + rh; y++) {
+              for (let x = rx; x < rx + rw; x++) {
+                this.tiles[this.idx(x, y)] = 1;
+              }
+            }
+          }
+
+          const safe = 4;
+          const sx = Math.floor(this.width / 2);
+          const sy = Math.floor(this.height / 2);
+
+          for (let y = sy - safe; y <= sy + safe; y++) {
+            for (let x = sx - safe; x <= sx + safe; x++) {
+              if (x > 0 && y > 0 && x < this.width - 1 && y < this.height - 1) {
+                this.tiles[this.idx(x, y)] = 0;
+              }
+            }
+          }
+
+          this.spawnX = (sx + 0.5) * this.tileSize;
+          this.spawnY = (sy + 0.5) * this.tileSize;
+        }
+
+        isSolidTile(tx, ty) {
+          if (tx < 0 || ty < 0 || tx >= this.width || ty >= this.height) return true;
+          return this.tiles[this.idx(tx, ty)] === 1;
+        }
+
+        rectHitsSolid(x, y, w, h) {
+          const left = Math.floor(x / this.tileSize);
+          const right = Math.floor((x + w - 1) / this.tileSize);
+          const top = Math.floor(y / this.tileSize);
+          const bottom = Math.floor((y + h - 1) / this.tileSize);
+
+          for (let ty = top; ty <= bottom; ty++) {
+            for (let tx = left; tx <= right; tx++) {
+              if (this.isSolidTile(tx, ty)) return true;
+            }
+          }
+
+          return false;
+        }
+
+        draw(ctx, camera, time, glitchFx, glitchTimer) {
+          const ts = this.tileSize;
+          const startX = Math.max(0, Math.floor(camera.x / ts) - 1);
+          const startY = Math.max(0, Math.floor(camera.y / ts) - 1);
+          const endX = Math.min(this.width - 1, Math.floor((camera.x + canvas.width) / ts) + 1);
+          const endY = Math.min(this.height - 1, Math.floor((camera.y + canvas.height) / ts) + 1);
+
+          for (let y = startY; y <= endY; y++) {
+            for (let x = startX; x <= endX; x++) {
+              const tile = this.tiles[this.idx(x, y)];
+              const sx = x * ts - camera.x;
+              const sy = y * ts - camera.y;
+
+              if (tile === 1) {
+                ctx.fillStyle = glitchFx && glitchTimer > 0 ? "#2c163f" : "#18203a";
+                ctx.fillRect(sx, sy, ts, ts);
+
+                ctx.fillStyle = glitchFx && glitchTimer > 0 ? "rgba(170,95,255,.18)" : "rgba(102,120,200,.08)";
+                ctx.fillRect(sx + 2, sy + 2, ts - 4, ts - 4);
+              } else {
+                ctx.fillStyle = (x + y) % 2 === 0 ? "#07101e" : "#091422";
+                ctx.fillRect(sx, sy, ts, ts);
+
+                if (glitchFx && (x + y + Math.floor(time * 2)) % 13 === 0) {
+                  ctx.fillStyle = "rgba(255,255,255,.03)";
+                  ctx.fillRect(sx, sy, ts, ts);
+                }
+              }
+            }
+          }
+
+          ctx.strokeStyle = "rgba(92, 112, 200, 0.08)";
+          ctx.strokeRect(-camera.x, -camera.y, this.pixelWidth, this.pixelHeight);
+        }
+      }
+
+      class Player {
+        constructor(x, y) {
+          this.x = x;
+          this.y = y;
+          this.w = 14;
+          this.h = 14;
+          this.speed = 150;
+        }
+
+        reset(x, y) {
+          this.x = x;
+          this.y = y;
+        }
+
+        update(dt, world, input, canPhase) {
+          let mx = 0;
+          let my = 0;
+
+          if (input.down("a", "arrowleft")) mx -= 1;
+          if (input.down("d", "arrowright")) mx += 1;
+          if (input.down("w", "arrowup")) my -= 1;
+          if (input.down("s", "arrowdown")) my += 1;
+
+          const len = Math.hypot(mx, my) || 1;
+          mx /= len;
+          my /= len;
+
+          const speed = this.speed * (canPhase ? 1.2 : 1);
+          const nextX = this.x + mx * speed * dt;
+          const nextY = this.y + my * speed * dt;
+
+          if (canPhase) {
+            this.x = nextX;
+            this.y = nextY;
+            return;
+          }
+
+          if (!world.rectHitsSolid(nextX - this.w / 2, this.y - this.h / 2, this.w, this.h)) {
+            this.x = nextX;
+          } else {
+            const stepX = Math.sign(mx) * 2;
+            if (!world.rectHitsSolid(this.x + stepX - this.w / 2, this.y - this.h / 2, this.w, this.h)) {
+              this.x += stepX;
+            }
+          }
+
+          if (!world.rectHitsSolid(this.x - this.w / 2, nextY - this.h / 2, this.w, this.h)) {
+            this.y = nextY;
+          } else {
+            const stepY = Math.sign(my) * 2;
+            if (!world.rectHitsSolid(this.x - this.w / 2, this.y + stepY - this.h / 2, this.w, this.h)) {
+              this.y += stepY;
+            }
+          }
+        }
+
+        draw(ctx, camera, glitchFx, glitchTimer, time) {
+          const x = Math.round(this.x - camera.x);
+          const y = Math.round(this.y - camera.y);
+
+          ctx.save();
+
+          if (glitchFx && glitchTimer > 0) {
+            ctx.translate(Math.sin(time * 28) * 1.5, Math.cos(time * 24) * 1.2);
+          }
+
+          ctx.fillStyle = "#0ef3ff";
+          ctx.fillRect(x - this.w / 2, y - this.h / 2, this.w, this.h);
+
+          ctx.fillStyle = "rgba(255,255,255,.25)";
+          ctx.fillRect(x - 5, y - 5, 4, 4);
+
+          ctx.fillStyle = "#05101f";
+          ctx.fillRect(x - 3, y - 2, 2, 2);
+          ctx.fillRect(x + 1, y - 2, 2, 2);
+
+          ctx.restore();
+        }
+      }
+
+      class Engine {
+        constructor({ canvas, ctx, input, statusText, settings }) {
+          this.canvas = canvas;
+          this.ctx = ctx;
+          this.input = input;
+          this.statusText = statusText;
+          this.settings = settings;
+
+          this.state = "menu";
+          this.time = 0;
+          this.lastTime = performance.now();
+
+          this.seed = settings.lastSeed || (Date.now() >>> 0);
+          this.world = new World(60, 45, 20, this.seed);
+          this.player = new Player(this.world.spawnX, this.world.spawnY);
+          this.camera = { x: 0, y: 0 };
+
+          this.glitchTimer = 0;
+          this.screenShake = 0;
+          this.glitchFx = settings.glitchFx !== false;
+        }
+
+        syncButtons() {
+          glitchBtn.textContent = this.glitchFx ? "Глитч-эффекты: ВКЛ" : "Глитч-эффекты: ВЫКЛ";
+        }
+
+        toggleGlitchFX() {
+          this.glitchFx = !this.glitchFx;
+          this.settings.glitchFx = this.glitchFx;
+          saveSettings(this.settings);
+          this.syncButtons();
+          this.statusText.textContent = this.glitchFx ? "Глитч-эффекты включены." : "Глитч-эффекты отключены.";
+        }
+
+        startGame() {
+          this.seed = (Date.now() ^ ((Math.random() * 0xffffffff) >>> 0)) >>> 0;
+          this.settings.lastSeed = this.seed;
+          saveSettings(this.settings);
+
+          this.world = new World(60, 45, 20, this.seed);
+          this.player.reset(this.world.spawnX, this.world.spawnY);
+          this.state = "game";
+          this.glitchTimer = 0;
+          this.screenShake = 0;
+          this.statusText.textContent = `Игра запущена. Seed: ${this.seed}. Space — glitch pulse.`;
+        }
+
+        returnToMenu() {
+          this.state = "menu";
+          this.statusText.textContent = "Этап 1: фундамент готов. Нажмите «Начать игру».";
+        }
+
+        triggerGlitch() {
+          if (this.state !== "game") return;
+          this.glitchTimer = 1.35;
+          this.screenShake = 9;
+          this.statusText.textContent = "Glitch pulse активирован.";
+        }
+
+        run() {
+          requestAnimationFrame(this.loop);
+        }
+
+        loop = (now) => {
+          const dt = Math.min(0.033, (now - this.lastTime) / 1000 || 0);
+          this.lastTime = now;
+
+          this.update(dt);
+          this.render();
+          this.input.endFrame();
+
+          requestAnimationFrame(this.loop);
+        };
+
+        update(dt) {
+          this.time += dt;
+
+          if (this.state === "menu") {
+            if (this.input.pressed("enter", "space")) this.startGame();
+            return;
+          }
+
+          if (this.input.pressed("space")) this.triggerGlitch();
+          if (this.input.pressed("escape")) this.returnToMenu();
+
+          this.glitchTimer = Math.max(0, this.glitchTimer - dt);
+          this.screenShake = Math.max(0, this.screenShake - dt * 14);
+
+          this.player.update(dt, this.world, this.input, this.glitchTimer > 0);
+
+          const targetX = this.player.x - canvas.width / 2;
+          const targetY = this.player.y - canvas.height / 2;
+
+          this.camera.x = clamp(lerp(this.camera.x, targetX, 0.14), 0, this.world.pixelWidth - canvas.width);
+          this.camera.y = clamp(lerp(this.camera.y, targetY, 0.14), 0, this.world.pixelHeight - canvas.height);
+        }
+
+        render() {
+          const ctx = this.ctx;
+          const w = this.canvas.width;
+          const h = this.canvas.height;
+
+          const shakeX = this.glitchFx && this.glitchTimer > 0 ? (Math.random() - 0.5) * this.screenShake : 0;
+          const shakeY = this.glitchFx && this.glitchTimer > 0 ? (Math.random() - 0.5) * this.screenShake : 0;
+
+          ctx.save();
+          ctx.clearRect(0, 0, w, h);
+          ctx.translate(shakeX, shakeY);
+
+          this.drawBackground(ctx);
+          this.world.draw(ctx, this.camera, this.time, this.glitchFx, this.glitchTimer);
+          this.player.draw(ctx, this.camera, this.glitchFx, this.glitchTimer, this.time);
+          this.drawOverlay(ctx);
+
+          ctx.restore();
+
+          if (this.glitchFx && this.glitchTimer > 0) {
+            this.drawNoise();
+          }
+        }
+
+        drawBackground(ctx) {
+          const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+          gradient.addColorStop(0, "#050816");
+          gradient.addColorStop(1, "#090d1d");
+
+          ctx.fillStyle = gradient;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          if (this.state === "menu") {
+            ctx.save();
+            ctx.globalAlpha = 0.15;
+            ctx.fillStyle = "#7c3aed";
+
+            for (let i = 0; i < 20; i++) {
+              const y = (i * 33 + ((this.time * 18) % 33)) % canvas.height;
+              ctx.fillRect(0, y, canvas.width, 1);
+            }
+
+            ctx.restore();
+          }
+        }
+
+        drawOverlay(ctx) {
+          ctx.save();
+          ctx.fillStyle = "rgba(0,0,0,.18)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          if (this.state === "menu") {
+            ctx.textAlign = "center";
+
+            ctx.fillStyle = "#e9edff";
+            ctx.font = "700 40px system-ui, sans-serif";
+            ctx.fillText("GLITCHBORNE", canvas.width / 2, canvas.height / 2 - 20);
+
+            ctx.fillStyle = "#8bdcff";
+            ctx.font = "600 16px system-ui, sans-serif";
+            ctx.fillText(
+              "Бесплатная игра онлайн • roguelite dungeon crawler • кооператив позже",
+              canvas.width / 2,
+              canvas.height / 2 + 14
+            );
+
+            ctx.fillStyle = "#a9b4ff";
+            ctx.font = "14px system-ui, sans-serif";
+            ctx.fillText(
+              "Нажмите Start Game или Enter / Space",
+              canvas.width / 2,
+              canvas.height / 2 + 40
+            );
+          } else {
+            ctx.textAlign = "left";
+
+            ctx.fillStyle = "rgba(7, 10, 20, .58)";
+            ctx.fillRect(16, 16, 270, 86);
+
+            ctx.strokeStyle = "rgba(122, 146, 255, .28)";
+            ctx.strokeRect(16, 16, 270, 86);
+
+            ctx.fillStyle = "#e8eeff";
+            ctx.font = "600 14px system-ui, sans-serif";
+            ctx.fillText("Этап 1 — фундамент", 28, 40);
+
+            ctx.fillStyle = "#8bdcff";
+            ctx.fillText(`Seed: ${this.seed}`, 28, 62);
+
+            ctx.fillStyle = "#c8d2ff";
+            ctx.fillText("WASD / стрелки — движение", 28, 84);
+            ctx.fillText("Space — glitch pulse", 28, 104);
+          }
+
+          ctx.restore();
+        }
+
+        drawNoise() {
+          const ctx = this.ctx;
+
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+
+          for (let i = 0; i < 18; i++) {
+            const y = Math.random() * canvas.height;
+            const h = 2 + Math.random() * 8;
+
+            ctx.fillStyle = `rgba(${120 + Math.random() * 100}, ${80 + Math.random() * 120}, 255, ${0.03 + Math.random() * 0.08})`;
+            ctx.fillRect(Math.random() * canvas.width, y, canvas.width * (0.1 + Math.random() * 0.7), h);
+          }
+
+          ctx.restore();
+        }
+      }
+    })();
+  </script>
+</body>
+  </html>
